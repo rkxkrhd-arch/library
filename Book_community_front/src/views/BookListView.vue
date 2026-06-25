@@ -18,7 +18,7 @@
     <div class="row">
       <div class="col-md-3 mb-4">
         <div class="card shadow-sm border-0 sticky-top" style="top: 20px;">
-          <div class="card-header bg-dark text-white fw-bold">
+          <div class="card-header cat-header text-white fw-bold">
             📁 카테고리 분류
           </div>
           <div class="list-group list-group-flush">
@@ -58,7 +58,7 @@
                 style="height: 220px;"
               />
               <div class="card-body">
-                <span class="badge bg-secondary mb-2">{{ book.category_name }}</span>
+                <span class="badge cat-badge mb-2">{{ book.category_name }}</span>
                 <h5 class="card-title text-truncate fw-bold mb-1" :title="book.title">
                   {{ book.title }}
                 </h5>
@@ -135,6 +135,18 @@ onMounted(() => {
 
 <style scoped>
 .hvr-float { transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out; }
-.hvr-float:hover { transform: translateY(-5px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important; }
+.hvr-float:hover { transform: translateY(-5px); box-shadow: 0 .5rem 1rem rgba(46,42,38,.12)!important; }
 .text-truncate-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.cat-header { background: var(--color-primary); }
+.cat-badge { background: var(--brand-teal-soft); color: var(--brand-teal-dark); }
+
+/* 카테고리 선택 항목 강조색을 테마에 맞춤 */
+.list-group-item-action.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+.list-group-item-action:hover {
+  background: var(--color-surface-alt);
+}
 </style>

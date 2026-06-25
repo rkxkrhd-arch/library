@@ -1,73 +1,95 @@
 <template>
-  <div>
-    <h1>자유 게시판</h1>
-    <button @click="$router.push({ name: 'ArticleCreate' })">글 작성하기</button>
+  <div class="container py-4" style="max-width: 820px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold mb-1">💬 커뮤니티</h2>
+        <p class="text-muted mb-0">독서 경험과 생각을 자유롭게 나눠보세요.</p>
+      </div>
+      <button class="btn btn-primary" @click="$router.push({ name: 'ArticleCreate' })">
+        <i class="bi bi-pencil-square me-1"></i> 글 작성
+      </button>
+    </div>
 
-    <div class="article-list">
-      <div v-for="article in articles" :key="article.id" class="article-card">
-        <router-link :to="{ name: 'ArticleDetail', params: { id: article.id } }">
-          <h3>{{ article.title }}</h3>
-        </router-link>
-        
-        <p class="author-container">
-          <span>작성자: </span>
-          
-          <img 
-            v-if="article.author_badge" 
-            :src="getImageUrl(article.author_badge)" 
-            alt="badge" 
+    <div v-if="articles.length === 0" class="card text-center text-muted py-5">
+      <p class="fs-5 mb-0">📭 아직 게시글이 없어요. 첫 글을 작성해 보세요!</p>
+    </div>
+
+    <div v-else class="d-flex flex-column gap-3">
+      <router-link
+        v-for="article in articles"
+        :key="article.id"
+        :to="{ name: 'ArticleDetail', params: { id: article.id } }"
+        class="card article-card p-3 text-decoration-none"
+      >
+        <h5 class="fw-bold mb-2 text-dark">{{ article.title }}</h5>
+
+        <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+          <img
+            v-if="article.author_badge"
+            :src="getImageUrl(article.author_badge)"
+            alt="badge"
             class="author-badge"
           />
-          
-          <span :style="getAuthorStyle(article.author_color)" class="author-name">
+          <span :style="getAuthorStyle(article.author_color)" class="author-name fw-semibold">
             {{ article.author_name }}
           </span>
-          
-          <span class="text-muted"> | 🕒 {{ formatDate(article.created_at) }}</span>
-        </p>
-        
-        <p>👁️ 조회수: {{ article.views }} | ❤️ 추천: {{ article.likes_count }} | 💬 댓글: {{ article.comment_count }}</p>
-      </div>
+          <span class="text-muted small">· {{ formatDate(article.created_at) }}</span>
+        </div>
+
+        <div class="d-flex gap-3 small text-muted">
+          <span><i class="bi bi-eye"></i> {{ article.views }}</span>
+          <span><i class="bi bi-heart-fill text-danger"></i> {{ article.likes_count }}</span>
+          <span><i class="bi bi-chat-dots"></i> {{ article.comment_count }}</span>
+        </div>
+      </router-link>
     </div>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import api from '@/api' // 기존에 쓰시던 api 인스턴스 그대로 유지합니다.
+import api from '@/api'
 
 const articles = ref([])
 
-// 💡 마이페이지에서 성공하신 Vite 이미지 로더 방식을 그대로 사용합니다.
+// 💡 매핑 객체들을 마이페이지와 동일하게 선언
+const itemImageMap = {
+  "속독의 정파": "Badge1.png",
+  "SF장르 섭렵": "Badge2.png",
+  "북 콜렉터": "Badge3.png",
+  "닉네임 색상: 레드": "NickColor1.png",
+  "닉네임 색상: 블루": "NickColor2.png",
+  "닉네임 색상: 골드": "NickColor3.png",
+};
+
+const colorMap = {
+  "닉네임 색상: 레드": "red",
+  "닉네임 색상: 블루": "blue",
+  "닉네임 색상: 골드": "gold"
+};
+
 const images = import.meta.glob('@/assets/*.{png,jpg,jpeg}', { eager: true })
+
 const getImageUrl = (itemName) => {
-  let fileName = "default.png"
-  if (itemName === "속독의 정파") fileName = "Badge1.png"
-  else if (itemName === "SF장르 섭렵") fileName = "Badge2.png"
-  else if (itemName === "닉네임 색상: 레드") fileName = "red_color.png"
-  
+  const fileName = itemImageMap[itemName] || "default.png"
   const path = `/src/assets/${fileName}`
   return images[path] ? images[path].default : ''
 }
 
-// 💡 작성자의 색상 아이템 장착 정보에 따라 글자 색상을 판단하는 함수
 const getAuthorStyle = (authorColor) => {
-  if (authorColor === "닉네임 색상: 레드") {
-    return { color: 'red', fontWeight: 'bold' }
-  }
-  return { color: '#333333' } // 기본 작성자 글자 색상
+  const colorName = colorMap[authorColor] || 'var(--color-text)'
+  return { color: colorName, fontWeight: 'bold' }
 }
 
 onMounted(async () => {
   try {
-    const response = await api.get('/articles/')
+    const response = await api.get('/api/v1/articles/')
     articles.value = response.data
   } catch (error) {
     console.error('게시글 목록을 불러오는데 실패했습니다.', error)
   }
 })
 
-// 날짜 포맷팅 함수
 const formatDate = (dateString) => {
   const date = new Date(dateString)
   return date.toLocaleDateString()
@@ -75,33 +97,8 @@ const formatDate = (dateString) => {
 </script>
 
 <style scoped>
-.article-card {
-  border: 1px solid #ddd;
-  padding: 15px;
-  margin-bottom: 10px;
-  border-radius: 8px;
-}
-
-/* 💡 정렬이 삐뚤어지지 않도록 한 줄로 예쁘게 모아주는 정렬 스타일 추가 */
-.author-container {
-  display: flex;
-  align-items: center;
-  gap: 5px; /* 요소들 사이의 좁은 간격 */
-  margin-bottom: 8px;
-}
-
-.author-badge {
-  width: 20px;
-  height: 20px;
-  object-fit: contain;
-  display: inline-block;
-}
-
-.author-name {
-  display: inline-block;
-}
-
-.text-muted {
-  color: #6c757d;
-}
+/* 기존 스타일 그대로 사용 */
+.article-card { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+.article-card:hover { border-color: var(--color-primary); }
+.author-badge { width: 20px; height: 20px; object-fit: contain; }
 </style>

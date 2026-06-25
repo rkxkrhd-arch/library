@@ -49,8 +49,8 @@ const isPurchased = (item) => {
 };
 
 const fetchData = async () => {
-  const token = localStorage.getItem('token');
-  const headers = { Authorization: `Bearer ${token}` };
+  const access_token = localStorage.getItem('access_token');
+  const headers = { Authorization: `Bearer ${access_token}` };
 
   try {
     // 1. 유저 정보 (포인트)
@@ -67,23 +67,21 @@ const fetchData = async () => {
 
 const purchaseItem = async (item) => {
   try {
-    const token = localStorage.getItem('token');
+    const access_token = localStorage.getItem('access_token');
     const response = await axios.post('http://127.0.0.1:8000/accounts/purchase/', 
       { name: item.name, price: item.price },
-      { headers: { Authorization: `Bearer ${token}` } }
+      { headers: { Authorization: `Bearer ${access_token}` } }
     );
 
-    userPoints.value = response.data.points;
     alert(`${item.name} 구매 완료!`);
+
+    // 🔥 핵심: 여기서 이벤트를 발생시키면 App.vue가 알아차립니다!
+    window.dispatchEvent(new CustomEvent('login-event'));
     
-    // 구매 성공 시 목록 즉시 갱신
-    fetchData(); 
+    // 구매 성공 후 fetchData 호출하여 ShopView 화면도 갱신
+    await fetchData(); 
   } catch (error) {
-    if (error.response?.status === 400) {
-      alert('포인트가 부족합니다!');
-    } else {
-      alert('구매 중 오류가 발생했습니다.');
-    }
+    // ... 기존 에러 처리
   }
 };
 

@@ -5,11 +5,11 @@
       아이디어 발상, 플롯 구성, 문장 교정 및 스타일 개선 등 창작 전반에 걸친 도움을 드립니다.
     </p>
 
-    <div class="d-flex justify-content-center gap-2 mb-4">
-      <button class="btn btn-outline-primary" :class="{ active: currentMode === 'idea' }" @click="setMode('idea', '아이디어 발상')">💡 아이디어</button>
-      <button class="btn btn-outline-success" :class="{ active: currentMode === 'plot' }" @click="setMode('plot', '플롯 구성')">🗺️ 플롯 구성</button>
-      <button class="btn btn-outline-warning" :class="{ active: currentMode === 'grammar' }" @click="setMode('grammar', '문장 교정')">✍️ 문장 교정</button>
-      <button class="btn btn-outline-info" :class="{ active: currentMode === 'style' }" @click="setMode('style', '스타일 개선')">✨ 스타일 개선</button>
+    <div class="d-flex justify-content-center flex-wrap gap-2 mb-4">
+      <button class="btn mode-chip" :class="currentMode === 'idea' ? 'btn-accent' : 'btn-outline-primary'" @click="setMode('idea', '아이디어 발상')">💡 아이디어</button>
+      <button class="btn mode-chip" :class="currentMode === 'plot' ? 'btn-accent' : 'btn-outline-primary'" @click="setMode('plot', '플롯 구성')">🗺️ 플롯 구성</button>
+      <button class="btn mode-chip" :class="currentMode === 'grammar' ? 'btn-accent' : 'btn-outline-primary'" @click="setMode('grammar', '문장 교정')">✍️ 문장 교정</button>
+      <button class="btn mode-chip" :class="currentMode === 'style' ? 'btn-accent' : 'btn-outline-primary'" @click="setMode('style', '스타일 개선')">✨ 스타일 개선</button>
     </div>
 
     <div class="card shadow-sm mb-3 bg-light">
@@ -36,7 +36,8 @@
 
 <script setup>
 import { ref } from 'vue';
-import axios from 'axios';
+// import axios from 'axios';
+import api from '@/api'; // 이 줄이 있는지 확인해 주세요!
 
 const currentMode = ref('idea');
 const modeName = ref('아이디어 발상');
@@ -51,6 +52,47 @@ const setMode = (mode, name) => {
   currentMode.value = mode;
   modeName.value = name;
 };
+/*
+const sendMessage = async () => {
+  if (!userInput.value.trim()) return;
+
+  // 1. 내 메시지를 화면에 추가
+  const myMessage = userInput.value;
+  chatHistory.value.push({ isUser: true, text: myMessage });
+  userInput.value = ''; // 입력창 비우기
+  isLoading.value = true;
+
+  try {
+    // ⭐️ 토큰을 직접 꺼내고 headers를 만들던 기존 코드 2줄은 과감히 삭제합니다!
+    
+    // 2. 백엔드로 메시지와 현재 모드 전송 (axios 대신 api 사용, 기본 주소 생략)
+    const response = await api.post('/api/v1/books/chatbot/', {
+      message: myMessage,
+      mode: currentMode.value
+    });
+
+    // 3. AI의 답변을 화면에 추가
+    chatHistory.value.push({ isUser: false, text: response.data.reply });
+
+  } catch (error) {
+    console.error('AI 응답 실패:', error);
+    
+    // 로그인이 만료되었을 때(401 에러)의 예외 처리도 함께 넣어두면 안전합니다.
+    if (error.response && error.response.status === 401) {
+      chatHistory.value.push({ 
+        isUser: false, 
+        text: "로그인이 만료되었거나 권한이 없습니다. 다시 로그인 후 이용해 주세요! 😢" 
+      });
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('nickname');
+    } else {
+      chatHistory.value.push({ isUser: false, text: "앗, 통신에 문제가 발생했습니다. 다시 시도해 주세요." });
+    }
+  } finally {
+    isLoading.value = false;
+  }
+};
+*/
 
 const sendMessage = async () => {
   if (!userInput.value.trim()) return;
@@ -62,21 +104,31 @@ const sendMessage = async () => {
   isLoading.value = true;
 
   try {
-    const token = localStorage.getItem('access_token');
-    const headers = token ? { Authorization: `Bearer ${token}` } : {};
-
-    // 2. 백엔드로 메시지와 현재 모드(플롯, 교정 등)를 전송
-    const response = await axios.post('http://127.0.0.1:8000/api/v1/books/chatbot/', {
+    // ⭐️ 토큰을 직접 꺼내고 headers를 만들던 기존 코드 2줄은 과감히 삭제합니다!
+    
+    // 2. 백엔드로 메시지와 현재 모드 전송 (axios 대신 api 사용, 기본 주소 생략)
+    const response = await api.post('/api/v1/books/chatbot/', {
       message: myMessage,
       mode: currentMode.value
-    }, { headers });
+    });
 
     // 3. AI의 답변을 화면에 추가
     chatHistory.value.push({ isUser: false, text: response.data.reply });
 
   } catch (error) {
     console.error('AI 응답 실패:', error);
-    chatHistory.value.push({ isUser: false, text: "앗, 통신에 문제가 발생했습니다. 다시 시도해 주세요." });
+    
+    // 로그인이 만료되었을 때(401 에러)의 예외 처리도 함께 넣어두면 안전합니다.
+    if (error.response && error.response.status === 401) {
+      chatHistory.value.push({ 
+        isUser: false, 
+        text: "로그인이 만료되었거나 권한이 없습니다. 다시 로그인 후 이용해 주세요! 😢" 
+      });
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('nickname');
+    } else {
+      chatHistory.value.push({ isUser: false, text: "앗, 통신에 문제가 발생했습니다. 다시 시도해 주세요." });
+    }
   } finally {
     isLoading.value = false;
   }

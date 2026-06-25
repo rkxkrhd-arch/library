@@ -1,0 +1,293 @@
+/* ==========================================================================
+   AI Book 커뮤니티 — Design System
+   Theme: "Modern Library (모던 서재)"
+   - Coffee Brown : 주색 (책/서재의 따뜻함)
+   - Pine Teal    : 보조색 (링크 / 창작지원 AI 등 모던한 포인트)
+   - Gold         : 포인트 · 뱃지 · 출석 등 게이미피케이션 강조색
+   - Ivory        : 종이 질감의 편안한 배경
+   ========================================================================== */
+
+/* ---- Web Fonts ---------------------------------------------------------- */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
+@import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&display=swap');
+
+/* ---- Design Tokens ------------------------------------------------------ */
+:root {
+  /* Brand palette */
+  --brand-espresso:   #4A3527;
+  --brand-coffee:     #6F4E37;
+  --brand-caramel:    #A9784F;
+  --brand-teal:       #2F6F6A;
+  --brand-teal-dark:  #245955;
+  --brand-teal-soft:  #E4EFEE;
+  --brand-gold:       #C8951B;
+  --brand-gold-soft:  #FBF1D6;
+
+  /* Semantic surfaces & text */
+  --color-bg:           #FAF6EF;
+  --color-surface:      #FFFFFF;
+  --color-surface-alt:  #F4EDE2;
+  --color-border:       #E8DECD;
+  --color-text:         #2E2A26;
+  --color-text-muted:   #8A7F72;
+
+  --color-primary:        var(--brand-coffee);
+  --color-primary-hover:  var(--brand-espresso);
+  --color-accent:         var(--brand-teal);
+  --color-accent-hover:   var(--brand-teal-dark);
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius:    14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(46, 42, 38, .05), 0 2px 6px rgba(46, 42, 38, .06);
+  --shadow:    0 6px 20px rgba(46, 42, 38, .08);
+  --shadow-lg: 0 16px 40px rgba(46, 42, 38, .14);
+
+  /* Typography */
+  --font-sans:  'Pretendard', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Nanum Myeongjo', 'Pretendard', serif;
+
+  /* Transition */
+  --ease: 0.2s cubic-bezier(.4, 0, .2, 1);
+}
+
+/* ---- Bootstrap variable bridge ----------------------------------------- */
+:root {
+  --bs-primary:        var(--color-primary);
+  --bs-primary-rgb:    111, 78, 55;
+  --bs-link-color:     var(--color-accent);
+  --bs-link-color-rgb: 47, 111, 106;
+  --bs-link-hover-color: var(--color-accent-hover);
+  --bs-body-color:     var(--color-text);
+  --bs-body-color-rgb: 46, 42, 38;
+  --bs-body-bg:        var(--color-bg);
+  --bs-border-color:   var(--color-border);
+  --bs-border-radius:  var(--radius);
+  --bs-font-sans-serif: var(--font-sans);
+}
+
+/* ---- Base --------------------------------------------------------------- */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  /* subtle paper texture via layered gradients */
+  background-image:
+    radial-gradient(at 12% 0%, rgba(169, 120, 79, .06) 0, transparent 45%),
+    radial-gradient(at 88% 8%, rgba(47, 111, 106, .05) 0, transparent 40%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5, h6,
+.display-1, .display-2, .display-3, .display-4 {
+  font-family: var(--font-serif);
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: color var(--ease);
+}
+a:hover {
+  color: var(--color-accent-hover);
+}
+
+::selection {
+  background: var(--brand-gold-soft);
+  color: var(--brand-espresso);
+}
+
+/* ---- Buttons ------------------------------------------------------------ */
+.btn {
+  --bs-btn-border-radius: var(--radius-pill);
+  font-weight: 600;
+  padding: 0.55rem 1.25rem;
+  transition: transform var(--ease), box-shadow var(--ease), background-color var(--ease);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--color-primary);
+  --bs-btn-border-color: var(--color-primary);
+  --bs-btn-hover-bg: var(--color-primary-hover);
+  --bs-btn-hover-border-color: var(--color-primary-hover);
+  --bs-btn-active-bg: var(--color-primary-hover);
+  --bs-btn-active-border-color: var(--color-primary-hover);
+  --bs-btn-disabled-bg: var(--color-primary);
+  --bs-btn-disabled-border-color: var(--color-primary);
+  box-shadow: 0 4px 12px rgba(111, 78, 55, .22);
+}
+.btn-primary:hover {
+  box-shadow: 0 6px 18px rgba(111, 78, 55, .30);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--color-primary);
+  --bs-btn-border-color: var(--color-primary);
+  --bs-btn-hover-bg: var(--color-primary);
+  --bs-btn-hover-border-color: var(--color-primary);
+  --bs-btn-active-bg: var(--color-primary-hover);
+}
+
+/* Accent / Gold helpers (use directly: class="btn btn-accent") */
+.btn-accent {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--color-accent);
+  --bs-btn-border-color: var(--color-accent);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--color-accent-hover);
+  --bs-btn-hover-border-color: var(--color-accent-hover);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(47, 111, 106, .22);
+}
+.btn-gold {
+  --bs-btn-color: var(--brand-espresso);
+  --bs-btn-bg: var(--brand-gold);
+  --bs-btn-border-color: var(--brand-gold);
+  --bs-btn-hover-bg: #b3830f;
+  color: var(--brand-espresso);
+  box-shadow: 0 4px 12px rgba(200, 149, 27, .25);
+}
+
+.text-primary { color: var(--color-primary) !important; }
+.text-accent  { color: var(--color-accent) !important; }
+.text-gold    { color: var(--brand-gold) !important; }
+
+/* ---- Cards -------------------------------------------------------------- */
+.card {
+  --bs-card-border-color: var(--color-border);
+  --bs-card-border-radius: var(--radius);
+  --bs-card-bg: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--ease), box-shadow var(--ease);
+  overflow: hidden;
+}
+.card.shadow-sm,
+.card.shadow {
+  box-shadow: var(--shadow-sm) !important;
+}
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow) !important;
+}
+
+/* ---- Badges ------------------------------------------------------------- */
+.badge {
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  padding: 0.4em 0.75em;
+}
+.badge.bg-light {
+  background: var(--color-surface-alt) !important;
+  color: var(--color-text-muted) !important;
+  border: 1px solid var(--color-border);
+}
+
+/* ---- Forms -------------------------------------------------------------- */
+.form-control,
+.form-select {
+  border-radius: var(--radius-sm);
+  border-color: var(--color-border);
+  padding: 0.6rem 0.85rem;
+  background-color: var(--color-surface);
+  transition: border-color var(--ease), box-shadow var(--ease);
+}
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 0.2rem rgba(47, 111, 106, .15);
+}
+.form-label {
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 0.4rem;
+}
+
+/* ---- Spinner ------------------------------------------------------------ */
+.spinner-border.text-primary {
+  color: var(--color-primary) !important;
+}
+
+/* ==========================================================================
+   Global Navigation (App.vue)
+   ========================================================================== */
+.app-navbar {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+}
+
+.app-navbar .brand {
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-size: 1.3rem;
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.app-navbar .brand:hover {
+  color: var(--color-primary-hover);
+}
+
+.app-navbar .nav-link {
+  font-weight: 600;
+  color: var(--color-text);
+  border-radius: var(--radius-pill);
+  padding: 0.4rem 0.85rem !important;
+  transition: color var(--ease), background-color var(--ease);
+}
+.app-navbar .nav-link:hover {
+  color: var(--color-primary);
+  background: var(--color-surface-alt);
+}
+.app-navbar .nav-link.router-link-active {
+  color: var(--color-primary);
+  background: var(--brand-gold-soft);
+}
+
+.app-navbar .auth-link {
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+.app-navbar .auth-link:hover {
+  color: var(--color-primary);
+}
+
+.app-navbar .point-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 700;
+  color: var(--brand-espresso);
+  background: var(--brand-gold-soft);
+  border: 1px solid #efddae;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.9rem;
+}
+
+/* ---- Utility: page container vertical rhythm ---------------------------- */
+.container {
+  --bs-gutter-x: 1.5rem;
+}

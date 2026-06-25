@@ -3,9 +3,9 @@
     
     <div class="banner-area text-center mb-4">
       <img src="@/assets/banner.png" alt="메인 배너" class="img-fluid rounded-4 shadow">
-      <div class="banner-text position-absolute top-50 start-50 translate-middle text-white">
-        <h1 class="display-3 fw-bold">AI와 함께하는 도서관</h1>
-        <p class="lead">나만의 스마트한 독서 경험을 시작하세요</p>
+      <div class="banner-text position-absolute top-50 start-50 translate-middle text-center w-100">
+        <h1 class="display-3 fw-bold" style="color: #ffffff !important; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">AI와 함께하는 창작생활</h1>
+        <p class="lead" style="color: #ffffff !important; text-shadow: 1px 1px 3px rgba(0,0,0,0.8);">나만의 스마트한 창작 경험을 시작하세요</p>
       </div>
     </div>
 
@@ -65,36 +65,18 @@ import { ref, onMounted } from 'vue';
 // axios 대신 우리가 설정해둔 api 인스턴스를 불러옵니다.
 import api from '@/api'; 
 
-// --- (1) 메뉴 데이터 및 라우팅 설정 ---
-const menus = [
-  { name: '도서찾기', icon : '🔎'},
-  { name: '이벤트', icon: '🎁' },
-  { name: '커뮤니티', icon: '💬'},
-  { name: '창작지원 AI', icon : '✒️'},
-  { name: '상점', icon: '🏬'},
-];
 
-const getRoute = (name) => {
-  if (name === '도서찾기') return '/books';
-  if (name === '이벤트') return '/event';
-  if (name === '커뮤니티') return { name: 'ArticleList' }; 
-  if (name === '상점') return '/shop';
-  if (name === '창작지원 AI') return '/chatbot';
-  return '/';
-};
-
-// --- (2) 추천 도서 상태 관리 ---
+// --- (1) 추천 도서 상태 관리 ---
 const recommendedBooks = ref([]);
 const isLoading = ref(true);
 
-// --- (3) 백엔드 API 호출 로직 ---
+// --- (2) 백엔드 API 호출 로직 ---
 const fetchRecommendations = async () => {
   try {
     // api 인스턴스가 토큰과 기본 URL을 알아서 처리해주므로 코드가 매우 짧아집니다!
     // 주의: 백엔드 URL이 'http://127.0.0.1:8000/api/v1/books/recommendations/' 라고 가정했습니다.
     // 만약 '/api/v1/' 이 안 붙는 경로라면 api.get 대신 기존대로 axios를 쓰시되 토큰 이름만 주의해 주세요.
-    const response = await api.get('/books/recommendations/');
-    
+    const response = await api.get('/api/v1/books/recommendations/');
     recommendedBooks.value = response.data;
   } catch (error) {
     console.error('추천 도서를 불러오는데 실패했습니다:', error);

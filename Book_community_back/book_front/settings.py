@@ -65,7 +65,8 @@ INSTALLED_APPS = [
 # DRF 설정: 기본 인증 방식을 JWT로 설정
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'rest_framework_simplejwt.authentication.JWTAuthentication', # JWT 토큰 인증
+        'rest_framework.authentication.SessionAuthentication',       # 기본 세션 인증
     ),
 }
 

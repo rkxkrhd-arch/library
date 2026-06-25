@@ -1,8 +1,8 @@
 <template>
   <div class="container py-5" v-if="book">
     <div class="mb-4">
-      <button class="btn btn-outline-secondary" @click="$router.back()">
-        ⬅️ 목록으로 돌아가기
+      <button class="btn btn-link text-muted px-0 text-decoration-none" @click="$router.back()">
+        <i class="bi bi-arrow-left"></i> 목록으로 돌아가기
       </button>
     </div>
 
@@ -40,14 +40,16 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
-import axios from 'axios';
+// import axios from 'axios';
+import api from '@/api'
 
 const route = useRoute();
 const book = ref(null);
 
 onMounted(async () => {
   try {
-    const res = await axios.get(`http://127.0.0.1:8000/api/v1/books/${route.params.id}/`);
+    //const res = await axios.get(`http://127.0.0.1:8000/api/v1/books/${route.params.id}/`);
+    const res = await api.get(`/api/v1/books/${route.params.id}/`)
     book.value = res.data;
   } catch (err) {
     console.error('도서 상세 정보 로드 실패:', err);

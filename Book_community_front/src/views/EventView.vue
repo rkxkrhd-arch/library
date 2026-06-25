@@ -1,7 +1,7 @@
 <template>
   <div class="container mt-5 text-center">
     <h2 class="mb-5">출석체크 이벤트</h2>
-    <p class="text-info fw-bold mb-3">포인트를 모아 커뮤니티에 사용할 수 있는 이모티콘을 획득하세요!</p>
+    <p class="text-accent fw-bold mb-3">포인트를 모아 커뮤니티에 사용할 수 있는 이모티콘을 획득하세요!</p>
 
     <div class="d-flex flex-column align-items-center">
       <div class="position-relative mb-2">
@@ -26,9 +26,10 @@
   </div>
 </template>
 
+
 <script setup>
 import { ref, onMounted } from 'vue';
-import axios from 'axios';
+import api from '@/api';
 
 const points = ref(0);
 const weekDays = ref([
@@ -38,51 +39,56 @@ const weekDays = ref([
   { name: '일', checked: false }
 ]);
 
-// 출석 체크 API 호출 및 포인트 갱신
-const checkAttendance = async () => {
-  const todayIndex = new Date().getDay() === 0 ? 6 : new Date().getDay() - 1;
-  
-  if (todayIndex < 0 || todayIndex >= 7) return;
+// 출석 상태를 업데이트하는 함수 (중복 사용을 위해 분리)
+const updateAttendanceUI = (attendance_days) => {
+  // 백엔드에서 받은 배열: [true, false, true, ...] (월~일 순서)
+  if (!attendance_days || !Array.isArray(attendance_days)) return;
 
-  if (!weekDays.value[todayIndex].checked) {
-    try {
-      // 모든 토큰 키를 'token'으로 통일
-      const token = localStorage.getItem('token');
-      
-      const response = await axios.post('http://127.0.0.1:8000/accounts/attendance/', {}, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-
-      weekDays.value[todayIndex].checked = true;
-      localStorage.setItem('attendance', JSON.stringify(weekDays.value));
-      
-      // 서버 응답으로 포인트 즉시 갱신
-      points.value = response.data.points;
-      
-      alert(response.data.message || '출석 완료! 100포인트가 지급되었습니다.');
-    } catch (error) {
-      console.error('출석 실패:', error);
-      alert('로그인 세션이 만료되었거나 서버 오류가 발생했습니다.');
-    }
-  } else {
-    alert('이미 오늘 출석하셨습니다.');
-  }
+  weekDays.value = weekDays.value.map((day, index) => ({
+    ...day,
+    // 해당 요일의 인덱스 값을 가져와서 checked에 할당
+    checked: attendance_days[index] 
+  }));
 };
 
-onMounted(async () => {
-  // 모든 토큰 키를 'token'으로 통일
-  const token = localStorage.getItem('token');
-  if (!token) return;
-
+const fetchData = async () => {
   try {
-    const response = await axios.get('http://127.0.0.1:8000/accounts/attendance/status/', {
-      headers: { Authorization: `Bearer ${token}` }
-    });
-
-    points.value = response.data.points; 
+    const response = await api.get('/accounts/attendance/status/');
+    points.value = response.data.points;
+    
+    // 서버 응답의 attendance_days 배열을 전달
+    updateAttendanceUI(response.data.attendance_days);
   } catch (error) {
     console.error('데이터 동기화 실패:', error);
   }
+};
+
+const checkAttendance = async () => {
+  try {
+    const response = await api.post('/accounts/attendance/');
+    
+    // 성공 시 포인트 갱신 및 UI 업데이트
+    points.value = response.data.points;
+    
+    // ⭐️ 핵심 수정: attended_days -> attendance_days 로 백엔드와 이름 맞추기!
+    updateAttendanceUI(response.data.attendance_days || []);
+    
+    // 포인트 갱신 알림
+    localStorage.setItem('points', points.value);
+    window.dispatchEvent(new Event('login-event'));
+
+    alert(response.data.message || '출석 완료!');
+  } catch (error) {
+    if (error.response?.status === 400) {
+      alert('오늘은 이미 출석하셨습니다!');
+    } else {
+      console.error('출석 실패:', error);
+    }
+  }
+};
+
+onMounted(() => {
+  fetchData();
 });
 </script>
 
@@ -107,8 +113,8 @@ onMounted(async () => {
   transition: all 0.3s;
 }
 .stamp-box-horizontal.active {
-  background: #007bff;
-  border-color: #007bff;
+  background: var(--brand-gold);
+  border-color: var(--brand-gold);
   color: white;
 }
 </style>

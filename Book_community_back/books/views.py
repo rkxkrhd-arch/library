@@ -17,7 +17,7 @@ client = OpenAI(
     base_url=os.getenv("GMS_URL")
 )
 
-# 2. ⭐️ 비로그인 사용자 허용 데코레이터 추가
+
 @api_view(['GET'])
 @permission_classes([AllowAny]) 
 def recommend_books(request):
@@ -25,42 +25,47 @@ def recommend_books(request):
     if request.user.is_authenticated:
         user = request.user
         
-        # 유저의 가장 많이 본 카테고리 추출
+        viewed_book_ids = ViewHistory.objects.filter(user=user).values_list('book_id', flat=True)
+        
         favorite_category_data = ViewHistory.objects.filter(user=user) \
             .values('book__category_name') \
             .annotate(category_count=Count('book__category_name')) \
             .order_by('-category_count') \
             .first()
 
-        # 조회 기록이 있는 경우
-        if favorite_category_data:
-            target_category = favorite_category_data['book__category_name']
-            viewed_book_ids = ViewHistory.objects.filter(user=user).values_list('book_id', flat=True)
+        # 3번 이상 본 카테고리가 있을 때
+        if favorite_category_data and favorite_category_data['category_count'] >= 1:
+            raw_category = favorite_category_data['book__category_name']
+            main_category = raw_category.split('>')[1] if '>' in raw_category else raw_category
+            
+            # 대분류 단어가 포함된(__contains) 모든 안 본 책 검색
+            base_query = Book.objects.filter(category_name__contains=main_category).exclude(id__in=viewed_book_ids)
 
-            # 해당 카테고리에서 안 본 책 최대 5권 랜덤 추천
-            recommended_books = Book.objects.filter(category_name=target_category) \
-                .exclude(id__in=viewed_book_ids) \
-                .order_by('?')[:5]
-
-            # 만약 추천할 책이 5권 미만이면 다른 책으로 채우기
-            if recommended_books.count() < 5:
-                shortage = 5 - recommended_books.count()
+            available_count = base_query.count()
+            
+            if available_count >= 6:
+                recommended_books = base_query.order_by('?')[:6]
+            else:
+                # 부족하면 다른 카테고리의 안 본 책으로 채우기
+                shortage = 6 - available_count
+                recommended_books = list(base_query.order_by('?'))
+                
                 extra_books = Book.objects.exclude(id__in=viewed_book_ids) \
-                    .exclude(category_name=target_category) \
+                    .exclude(category_name__contains=main_category) \
                     .order_by('?')[:shortage]
                 
-                recommended_books = list(recommended_books) + list(extra_books)
-
-        # 로그인했지만 조회 기록이 아예 없는 경우
+                recommended_books.extend(list(extra_books))
         else:
-            recommended_books = Book.objects.order_by('?')[:5]
+            # 조회한 책은 안 나오도록
+            recommended_books = Book.objects.exclude(id__in=viewed_book_ids).order_by('?')[:6]
 
-    # 2. 로그인하지 않은 게스트 유저인 경우 (기본 랜덤 추천)
+    # 로그인하지 않은 게스트 유저인 경우 (기본 랜덤 6권)
     else:
-        recommended_books = Book.objects.order_by('?')[:5]
+        recommended_books = Book.objects.order_by('?')[:6]
 
     serializer = BookSerializer(recommended_books, many=True)
     return Response(serializer.data)
+
 
 
 @api_view(['POST'])
@@ -69,7 +74,6 @@ def chatbot_response(request):
     user_message = request.data.get('message', '')
     mode = request.data.get('mode', 'idea')
 
-    # 프롬프트 엔지니어링: GPT에게 전문 작가 멘토의 역할을 부여합니다.
     if mode == 'idea':
         system_role = "당신은 베스트셀러 소설가입니다. 사용자의 키워드를 바탕으로 기발하고 흥미로운 스토리 아이디어와 세계관을 3가지 제안해 주세요."
     elif mode == 'plot':
@@ -82,7 +86,6 @@ def chatbot_response(request):
         system_role = "당신은 창작을 돕는 친절한 AI 조수입니다."
 
     try:
-        # GPT 모델에게 채팅 요청 보내기
         response = client.chat.completions.create(
             model="gpt-4o-mini",
             messages=[
@@ -92,32 +95,25 @@ def chatbot_response(request):
             temperature=0.7,
             max_tokens=1000,
         )
-        
         reply = response.choices[0].message.content
         return Response({'reply': reply})
-
     except Exception as e:
         print(f"OpenAI API Error: {e}")
-        return Response(
-            {'reply': "앗, AI 서버와 통신 중 문제가 발생했습니다. API 키가 정확한지 확인해 주세요."}, 
-            status=500
-        )
+        return Response({'reply': "앗, AI 서버와 통신 중 문제가 발생했습니다."}, status=500)
 
-from django.db.models import Q  # Q 모듈 임포트 필수!
+
 
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def book_list(request):
     category_query = request.query_params.get('category', '')
-    search_query = request.query_params.get('search', '') # 프론트에서 보낸 search값 받기
+    search_query = request.query_params.get('search', '')
     
     books = Book.objects.all()
 
-    # 카테고리 필터링 (기존 로직)
     if category_query:
         books = books.filter(category_name__contains=category_query)
     
-    # 검색어 필터링 (제목 또는 저자 포함 시)
     if search_query:
         books = books.filter(
             Q(title__contains=search_query) | 
@@ -126,6 +122,8 @@ def book_list(request):
         
     serializer = BookSerializer(books, many=True)
     return Response(serializer.data)
+
+
 
 @api_view(['GET'])
 @permission_classes([AllowAny])
@@ -139,20 +137,30 @@ def category_list(request):
                 full_cat = item.get('fields', item).get('category_name', '')
                 if full_cat:
                     parts = full_cat.split('>')
-                    # '국내도서>대분류' 형태만 추출
                     simplified = f"{parts[0]}>{parts[1]}" if len(parts) >= 2 else parts[0]
                     categories.add(simplified)
-            
             result = [{'id': cat, 'name': cat} for cat in sorted(list(categories))]
             return Response(result)
     except Exception as e:
         return Response({'error': str(e)}, status=500)
     
+
 @api_view(['GET'])
+@permission_classes([AllowAny])
 def book_detail(request, pk):
+    print(f"DEBUG: book_detail 뷰에 들어왔습니다! 요청한 책 PK: {pk}")
+    
     try:
         book = Book.objects.get(pk=pk)
+        
+        if request.user.is_authenticated:
+            history = ViewHistory.objects.create(user=request.user, book=book)
+            print(f"DEBUG: 기록 저장 성공! 생성된 DB ID: {history.id}")
+        else:
+            print("DEBUG: 로그인하지 않은 게스트라 기록을 저장하지 않습니다.")
+            
         serializer = BookSerializer(book)
         return Response(serializer.data)
+        
     except Book.DoesNotExist:
         return Response({'error': '책을 찾을 수 없습니다.'}, status=404)

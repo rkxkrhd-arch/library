@@ -1,24 +1,29 @@
-// src/api/index.js
+// src/api.js (또는 src/api/index.js)
+
 import axios from 'axios'
 
+// 1. 기본 API 인스턴스 생성
 const api = axios.create({
-  baseURL: 'http://127.0.0.1:8000/api/v1/', // 포트 번호 8000 확인
+  baseURL: 'http://127.0.0.1:8000', // 장고 백엔드 주소 (포트번호 확인)
 })
 
-// 요청을 보내기 전에 로컬 스토리지 등에 있는 토큰을 헤더에 자동으로 추가
+// 2. ⭐️ 핵심: 요청을 보내기 직전에 가로채서 토큰을 무조건 심어주는 인터셉터!
 api.interceptors.request.use(
   (config) => {
-    // 1. 기존 'token' 대신 'access_token'으로 가져오도록 수정
-    const token = localStorage.getItem('access_token') 
+    const token = localStorage.getItem('access_token');
     
-    if (token) {
-      // 2. 백엔드 설정에 따라 Token 또는 Bearer를 사용 (기존에 Bearer를 쓰셨으므로 맞춰서 수정)
-      config.headers.Authorization = `Bearer ${token}` 
+    // 🚨 1. 콘솔창에 진짜 토큰이 잘 꺼내지는지 확인합니다.
+    console.log("💡 전송 전 인터셉터 토큰 확인:", token); 
+
+    // 🚨 2. 안전장치: 토큰이 있고, 'undefined'나 'null' 글자가 아닐 때만 헤더에 추가합니다.
+    if (token && token !== 'undefined' && token !== 'null') {
+      config.headers.Authorization = `Bearer ${token}`;
     }
-    return config
+    
+    return config;
   },
   (error) => {
-    return Promise.reject(error)
+    return Promise.reject(error);
   }
 )
 

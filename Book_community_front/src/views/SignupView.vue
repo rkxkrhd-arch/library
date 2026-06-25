@@ -1,7 +1,11 @@
 <template>
   <div class="container mt-5" style="max-width: 500px;">
-    <h2 class="text-center mb-4">회원가입</h2>
-    <div class="card p-4 shadow-sm">
+    <div class="text-center mb-4">
+      <div class="display-5">📖</div>
+      <h2 class="fw-bold mb-1">회원가입</h2>
+      <p class="text-muted">AI Book 커뮤니티의 멤버가 되어보세요</p>
+    </div>
+    <div class="card p-4">
       <form @submit.prevent="signup">
         <div class="mb-3">
           <label class="form-label">아이디</label>
@@ -28,7 +32,7 @@
           <label class="form-label">닉네임</label>
           <input type="text" class="form-control" v-model="form.nickname" placeholder="닉네임을 입력하세요">
         </div>
-        <button type="submit" class="btn btn-primary w-100">가입하기</button>
+        <button type="submit" class="btn btn-primary w-100 btn-lg">가입하기</button>
       </form>
     </div>
   </div>

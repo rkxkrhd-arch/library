@@ -1,24 +1,28 @@
 <template>
-  <div class="container mt-5" style="max-width: 400px;">
-    <h2 class="text-center mb-4">로그인</h2>
-    
-    <form @submit.prevent="handleLogin">
-      <div class="mb-3">
-        <label class="form-label">아이디</label>
-        <input type="text" class="form-control" v-model="username">
-      </div>
-      <div class="mb-3">
-        <label class="form-label">비밀번호</label>
-        <input type="password" class="form-control" v-model="password">
-      </div>
-      <button type="submit" class="btn btn-primary w-100">로그인</button>
-    </form>
+  <div class="container mt-5" style="max-width: 420px;">
+    <div class="text-center mb-4">
+      <div class="display-5">📖</div>
+      <h2 class="fw-bold mb-1">다시 오셨군요!</h2>
+      <p class="text-muted">AI Book 커뮤니티에 로그인하세요</p>
+    </div>
+
+    <div class="card p-4">
+      <form @submit.prevent="handleLogin">
+        <div class="mb-3">
+          <label class="form-label">아이디</label>
+          <input type="text" class="form-control" v-model="username" placeholder="아이디를 입력하세요">
+        </div>
+        <div class="mb-4">
+          <label class="form-label">비밀번호</label>
+          <input type="password" class="form-control" v-model="password" placeholder="비밀번호를 입력하세요">
+        </div>
+        <button type="submit" class="btn btn-primary w-100 btn-lg">로그인</button>
+      </form>
+    </div>
 
     <div class="text-center mt-3">
-      <p>아직 회원이 아니신가요? 
-        <router-link to="/signup" class="text-decoration-none fw-bold text-primary">
-          회원가입하기
-        </router-link>
+      <p class="text-muted">아직 회원이 아니신가요?
+        <router-link to="/signup" class="fw-bold">회원가입하기</router-link>
       </p>
     </div>
   </div>
@@ -44,7 +48,7 @@ const handleLogin = async () => {
     const nickname = response.data.user.nickname || response.data.user.username;
 
     // 로컬 스토리지 저장
-    localStorage.setItem('token', response.data.access); // App.vue와 키값 통일
+    localStorage.setItem('access_token', response.data.access); // App.vue와 키값 통일
     localStorage.setItem('nickname', nickname);
     localStorage.setItem('userId', response.data.user.id);
     

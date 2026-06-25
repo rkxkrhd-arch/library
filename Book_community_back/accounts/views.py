@@ -3,35 +3,39 @@ import datetime
 from django.contrib.auth import authenticate
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework import status
-from rest_framework.authtoken.models import Token
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
-from .models import Attendance, Purchase, Item
+from .models import Attendance, Purchase
 from .serializers import UserSerializer
 
 
-# 1. 로그인 처리를 위한 함수
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def login(request):
     username = request.data.get('username')
     password = request.data.get('password')
+    
+    # 1. 유저 확인
     user = authenticate(username=username, password=password)
+    
     if user is not None:
-        token, created = Token.objects.get_or_create(user=user)
+        refresh = RefreshToken.for_user(user)
+        
         return Response({
-            'access': token.key,
+            'access': str(refresh.access_token),
+            'refresh': str(refresh),
             'user': {
                 'id': user.id,
                 'username': user.username,
                 'nickname': getattr(user, 'nickname', user.username) 
             }
         })
+        
     return Response({'error': '로그인 실패'}, status=status.HTTP_400_BAD_REQUEST)
-
 
 # 2. 유저 정보를 조회하기 위한 함수
 @api_view(['GET'])
@@ -89,7 +93,7 @@ def attendance_check(request):
 
     # 출석 기록 생성 및 포인트 지급
     Attendance.objects.create(user=user, date=today)
-    user.points += 100
+    user.points += 100000
     user.save()
 
     # 최신 출석 상태 계산
@@ -101,7 +105,7 @@ def attendance_check(request):
         attendance_days[attendance.date.weekday()] = True
 
     return Response({
-        'message': '출석 완료! 100포인트가 지급되었습니다.',
+        'message': '출석 완료! 100000포인트가 지급되었습니다.',
         'points': user.points,
         'attendance_days': attendance_days,
         'today_attended': True

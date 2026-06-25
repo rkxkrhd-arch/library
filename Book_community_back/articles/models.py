@@ -1,5 +1,7 @@
 from django.db import models
 from django.conf import settings
+from books.models import Book
+
 
 class Article(models.Model):
     # 1. 글 pk (Django가 'id' 필드로 자동 생성하므로 생략)
@@ -23,6 +25,8 @@ class Article(models.Model):
     
     # 7. 게시글 추천 (유저들과의 다대다 관계)
     like_users = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name='like_articles', blank=True)
+
+    linked_book = models.ForeignKey(Book, on_delete=models.SET_NULL, null=True, blank=True, related_name='articles')
 
     def __str__(self):
         return self.title
